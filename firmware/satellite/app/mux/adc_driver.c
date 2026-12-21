@@ -18,4 +18,8 @@ ADCReadStatus read_adc(
     // input line 1 = MUX02 on PA1
     // input line 2 = MUX03 on PA3
 
+    ADC_ChannelConfTypeDef sConfig = {0};
+    sConfig.Channel = adc_sensor_lookup[adc_input_line];
+    sConfig.Rank = 
+    sConfig.Samplingtime = 
 }

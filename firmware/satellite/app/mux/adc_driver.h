@@ -13,7 +13,7 @@ typedef enum
 // needs to know which of the 3 analog inputs to read
 // and where to store the measurement
 ADCReadStatus read_adc(
-    uint8_t adc_input,
+    uint8_t adc_input_line,
     uint16_t *adc_value
 );
 
