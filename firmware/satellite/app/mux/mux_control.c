@@ -18,7 +18,7 @@ static void mux_write_gpio(
    
 }
 // you might be confused on where s2 s1 s0 come from. this is a helper function for the one below
-
+// s2 s1 s0 are made there
 MuxControlStatus mux_select_channel(
     uint8_t channel
 ){
