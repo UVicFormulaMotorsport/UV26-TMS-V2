@@ -27,32 +27,46 @@ ADCReadStatus read_adc(
     sConfig.Rank = ADC_REGULAR_RANK_1;
     sConfig.SamplingTime = ADC_SAMPLETIME_4CYCLES;
 
-    // error handling and checks
+      uint32_t current_adc_measurement = 0; // initialize measurement to 0
 
-    // stopping can have errors too. need to restructure this to handle stop errors and reduce amount of calls to ADC_Stop.
+    // error handling and checks
+   
     if (HAL_ADC_ConfigChannel(&hadc, &sConfig) != HAL_OK)
     {
+        // config failed
         return ADC_CONFIG_ERROR;
     }
 
     if (HAL_ADC_Start(&hadc) != HAL_OK){
+        // start failed
         return ADC_FAILED_TO_START;
     }
+    // try to poll for conversion
+    HAL_StatusTypeDef conversion_status = HAL_ADC_PollForConversion(&hadc, 10);
+    // result is OK unless any part during conversion fails
+    ADCReadStatus acquisition_result = ADC_READ_OK;
     
-    HAL_StatusTypeDef status = HAL_ADC_PollForConversion(&hadc, 10);
-    if (status == HAL_TIMEOUT){
-        HAL_ADC_Stop(&hadc);
-        return ADC_TIMEOUT;
+    if (conversion_status == HAL_TIMEOUT){
+        // poll for conversion times out after 10 ms
+        acquisition_result = ADC_TIMEOUT;
     }
-    else if (status != HAL_OK){
-        HAL_ADC_Stop(&hadc);
-        return ADC_POLL_ERROR;
+    else if (conversion_status != HAL_OK){
+        // error during polling
+        acquisition_result = ADC_POLL_ERROR;
+    } else {
+        // will only get here if HAL_OK
+        // try to pull measurement
+        current_adc_measurement = HAL_ADC_GetValue(&hadc);
     }
 
-    // if we get here we know conversion completed successfully
-
-    uint32_t current_adc_measurement = HAL_ADC_GetValue(&hadc);
-    HAL_ADC_Stop(&hadc);
-    *adc_value = current_adc_measurement;
-    return ADC_READ_OK;
+   // initialize stopping conversion
+    HAL_StatusTypeDef stopcode = HAL_ADC_Stop(&hadc);
+    if (stopcode != HAL_OK){
+        // stopping has an error, yes this can happen
+        return ADC_STOP_ERROR;
+    } else if (acquisition_result == ADC_READ_OK){
+        // if nothing changes the acquisition result above, write measurement into pointer.
+        *adc_value = current_adc_measurement;
+    }
+    return acquisition_result;
 }
