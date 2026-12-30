@@ -10,6 +10,7 @@ typedef enum
     ADC_CONFIG_ERROR,
     ADC_FAILED_TO_START,
     ADC_POLL_ERROR,
+    ADC_STOP_ERROR,
     ADC_TIMEOUT
 } ADCReadStatus;
 

@@ -11,9 +11,12 @@ static void mux_write_gpio(
     // takes in 3 set bits, which form a 3 bit binary number
     // endianness?? we assume that the rightmost bit is the MSB, but is this correct?
     // put actual pin masks there
-    (s2 == 1 ? HAL_GPIO_WritePin(GPIOB, gpio_pin_mask, GPIO_PIN_SET) : HAL_GPIO_WritePin(gpio_port, gpio_pin_mask, GPIO_PIN_RESET))
-    (s1 == 1 ? HAL_GPIO_WritePin(GPIOB, gpio_pin_mask, GPIO_PIN_SET) : HAL_GPIO_WritePin(gpio_port, gpio_pin_mask, GPIO_PIN_RESET))
-    (s0 == 1 ? HAL_GPIO_WritePin(GPIOB, gpio_pin_mask, GPIO_PIN_SET) : HAL_GPIO_WritePin(gpio_port, gpio_pin_mask, GPIO_PIN_RESET))
+    // WritePin function call: HAL_GPIO_WritePin(GPIO_Port, GPIO_Pin, GPIO_PinState);
+    // Uses user labels in IOC file
+
+    HAL_GPIO_WritePin(MUX3_Addr_Supply_GPIO_Port, MUX3_Addr_Supply_Pin, s2 ? GPIO_PIN_SET : GPIO_PIN_RESET);
+    HAL_GPIO_WritePin(MUX2_Addr_Supply_GPIO_Port, MUX2_Addr_Supply_Pin, s1 ? GPIO_PIN_SET : GPIO_PIN_RESET);
+    HAL_GPIO_WritePin(MUX1_Addr_Supply_GPIO_Port, MUX1_Addr_Supply_Pin, s0 ? GPIO_PIN_SET : GPIO_PIN_RESET);
      // write a binary number 0-7 to the mux select pins to address the sensors
    
 }
@@ -28,14 +31,15 @@ MuxControlStatus mux_select_channel(
     // there is no need to check channel < 0 as channel is unsigned
     // if we end up here, the channel selection is valid
 
-    mask = 0x01; // 00000001
-    s2 = channel & mask; // mask first bit
-    s1 = (channel >> 1) & mask; // mask second bit
-    s0 = (channel >> 2) & mask; // mask third bit
+    uint8_t mask = 0x01; // 00000001
+    uint8_t s0 = channel & mask; // mask first bit
+    uint8_t s1 = (channel >> 1) & mask; // mask second bit
+    uint8_t s2 = (channel >> 2) & mask; // mask third bit
     // ">>" is the LOGICAL SHIFT operator
     // bitmasking operations to extract the select values for the provided channel
     // we need to send a 3 bit binary number over gpio to read the adc channel through the mux
     mux_write_gpio(s2,s1,s0);
+    return MUX_CONTROL_OK;
     // here the mux is written. so we should have values come in the "data in" lines in the IOC. 
     // keep in mind, we are reading an analog voltage from those lines
     // those lines are 
