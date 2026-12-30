@@ -46,11 +46,17 @@ target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user sources here
     app/mux/mux_mapping.c
+    app/mux/mux_control.c
+    app/adc_drivers/adc_driver.c
+    app/acquisition/sensor_acquisition.c
 )
 
 # Add include paths
 target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
-    # Add user defined include paths
+    app
+    app/mux
+    app/acquisition
+    app/adc_drivers
 )
 
 # Add project symbols (macros)
